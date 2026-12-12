@@ -1,8 +1,8 @@
 ---
-title: "What makes a product agent-first?"
-description: "When a customer asks an agent to find two seats, the ticket seller is still up for grabs. Where agent experience matters more than mobile design."
+title: "Can my agent make a reservation in your app?"
+description: "How to design orders, reservations, subscriptions and signup for a customer’s agent, with a review prompt you can use in any app repo."
 pubDate: 2026-10-28
-updatedDate: 2026-11-17
+updatedDate: 2026-12-12
 heroImage: "/blog/agent-experience-designing-for-two-users/hero-ink-handoff.webp"
 heroImageWidth: 1920
 heroImageHeight: 1072
@@ -11,39 +11,74 @@ draft: false
 tags:
   - AI
   - Agents
-  - Design
   - Product
+  - Design
   - Developer Experience
 ---
 
-If I ask my agent to find two seats for Saturday's game, whose ticket app did I just open?
+Suppose I ask my agent to book a table for four this Friday, somewhere we can walk to after the game. Anything between seven and eight is fine. My kid’s coming, so we need a regular table. No high stools. If there’s a cancellation fee, ask me first.
 
-I might have a favorite. I might have season tickets and only ever use the team's exchange. But suppose all I care about is taking my kid to the game. We have $150 to spend, we want to sit together, and I'd like my kid to be able to see over the bench. In this hypothetical purchase I already know who’s coming, which game we want, and what I can spend. The seller is still up for grabs.
+Your restaurant has a table at 7:30. What would it take for my agent to book it?
 
-That's where I think agent experience (AX) can matter more than mobile UX. When I open your app, you've made it into consideration. When I give the job to my agent, your first chance to earn the sale may come before I see a single screen you designed.
+I’d start the design review there, with my agent on the other side of your front door. I haven’t opened your app. I may never open it. You could have a terrific chat assistant next to the reservation calendar and still lose this booking before either of us gets to meet it.
 
-## What gets a pair of seats onto the shortlist?
+## Can my agent tell that your table works?
 
-Picture the inventory from the ticket seller's side. There's a pair for $128 including fees. On the seat map, two blue dots touch. Tap one and a panel slides up with the row, the total price, and a photo taken from that section. Someone worked out which details a parent would need and put them within reach of a thumb.
+Imagine two restaurants on the same block. The first shows a green dot next to 7:30. You find out it means bar seating when you tap the dot. The second lists a regular table for four at 7:30 and a $25 per person fee for cancellations after noon on Friday.
 
-Suppose the arena’s event page lists two ticket exchanges for Saturday. The agent follows both links. The first exchange offers *Section 112, tickets from $58*. Does that mean there are two tickets together? Could two people get in for $150? The agent could open the map, select seats, and go through checkout far enough to find out. It could also try the next seller. If that seller comes back with *Section 114, row G, seats 7 and 8, $142 for the pair including fees*, the agent already has one option it can put in front of me.
+One tap rules out the first restaurant. The second needs a decision from me. Am I willing to risk $100?
 
-The first seller has the cheaper pair. As far as the parent knows, the second seller might have the only pair. That's a product problem you could miss entirely by watching recordings of people using the seat map. The parent who missed your offer never got that far.
+That’s where I’d start spending money on agent experience. Take the questions a customer would ask before choosing you and see how far an agent has to go to answer them. If the host assigns seats on arrival, say so. A customer who *prefers* a regular table might take the chance. I said we *need* one.
 
-## Design backward from the answer
+## What happens after I enter my card?
 
-In an agent-first product, the work a customer wants to delegate can start in their own agent and carry through to the point where they want to take over. I'd start the design by writing down what the agent ought to be able to tell the parent.
+Suppose I agree to the fee. I want my agent to finish the booking. If the restaurant requires me to enter a card, I’d like to open a link on my phone, see the restaurant, date, time, party size, table type and cancellation terms I just agreed to, and enter the card.
 
-Suppose the first exchange now lets the agent look up a specific pair and see the same details I could see on the map. It can tell me those seats are together and cost $128 in total. The sightline is trickier. A photo taken from the front of the section tells me roughly where I'll be relative to the court. It tells me very little about what a child in row J will see when the bench stands up. If the seller knows which rows sit above the bench, that detail is worth making available alongside the price. If all it has is the photo, I'd want the agent to show me where it was taken. I can decide how much weight to give it.
+I submit the form and close the tab. What does my agent know?
 
-Suppose I pick the $128 pair. The useful handoff is a checkout with those two seats selected, the seller named, and the current total visible before I pay. Sending me to a home page with instructions to search Section 112 again would throw away most of the work. If the seats sold while I was looking at the photo, I'd want to find that out before I agree to buy anything else.
+If the only evidence of a booking is a thank-you screen on my phone, I’ve become the integration between the restaurant and my agent. I have to go back to the conversation and tell it what happened.
 
-This gives a product team a fairly demanding test. Start outside your app. Ask for something a customer would actually want, using their words. See whether the agent can find your offer, explain why it fits, and carry the customer's choice through to purchase. Adding a chat box above the seat map answers a different question. It helps a customer who's already there.
+I’d give the agent a way to check that particular request, with my permission. While I’m entering the card, the answer is pending. Once the restaurant accepts, the answer includes a reservation number and a way to change or cancel it. If the table went to someone else, the agent can look again. My agreement to pay a cancellation fee at 7:30 doesn’t extend to a seat at the bar at nine.
 
-## When I still want the screen
+Then I’d try losing the connection just after the restaurant saves the reservation. Can my agent find out that we’re booked? I’d give each booking attempt an identifier tied to the customer. Repeating the same request with that identifier should return the original result. Changing the details under the same identifier should get an error. A second table takes a new request. I’d test that by counting reservations in the restaurant’s system.
 
-Some evenings I'd happily spend twenty minutes on a stadium map with my kid, zooming in behind the basket and debating whether we'd rather see the players up close or watch a play develop from higher up. Browsing together is part of the fun. Give me the good map.
+## Where else does the customer get pulled back in?
 
-On a busy afternoon I'd delegate the search and gladly spend ten seconds looking at two views on my phone. That may be the most valuable mobile screen in the whole purchase. It lets me make the one judgment I wanted to keep. I've written about [where to put that human decision in a workflow](/blog/building-products-for-agents).
+I’d run the same exercise on the jobs people come to your app to do. Here are four hypothetical requests I’d put in a product review.
 
-So I'd decide how much to invest in AX by asking which part of the job customers would happily hand over. If it's comparing seats, the design review should start one step earlier than the home screen. Put the $128 pair back in inventory. Give an agent the parent's request. Does that pair ever make it onto the parent's phone?
+| What I ask my agent to do | What I’d want the app to make possible |
+| --- | --- |
+| Order the same groceries as last week for under $80. | Price the whole basket with delivery and fees. Let me settle a substitution without rebuilding the cart. Return an order number and delivery window. |
+| Subscribe me to the monthly plan. | Show today’s charge, the renewal amount and date, and how to cancel. If a trial rolls into an annual plan, stop. Let the agent check which plan is active. |
+| Create an account with my work email. | Let the agent start signup. Send me to the service to prove I own the address, then let the agent resume without ever seeing my password or verification code. |
+| Set up a workspace for my team. I’ll invite everyone later. | Save the setup as a draft, identify the required fields and show what’s left. Let the agent verify the workspace exists and that nobody got an invitation. |
+
+For the restaurant, I might happily delegate the whole booking next time if there’s no fee. For a subscription, I’d want to see what I’ll be paying a year from now. I’d give the customer a way to set those limits and have the service enforce the ones it accepts. A note in the conversation is a poor place to enforce a spending limit.
+
+## How much interface do you need to build?
+
+I’d try the existing site first. Can an agent using a browser follow the public booking link, read the options, fill in a form with clearly labeled controls and get back to the reservation later? For a small restaurant using a third-party booking service, fixing a link that drops the party size might be the whole project.
+
+If several partners need to check live inventory and make bookings, I’d consider a documented API. Now I owe those partners stable behavior when a slot expires, a way to act for one customer and a way for that customer to revoke access. I’d have the website and the API call the same booking code. I don’t want to maintain two versions of the cancellation policy.
+
+There’s a good reason a restaurant might turn away automated bookings. One person could tie up every table on Friday night. I’d limit how many tables a customer can hold at once and let unused holds expire. If the provider requires a person to finish booking, I’d preserve the selection and take the customer straight to that step.
+
+An integration for a particular agent can make those operations easier to find. I’d build it when I know which customers it would reach. If the booking provider can’t tell me whether the table is still available, wrapping it in another tool won’t answer that question.
+
+## Give this to a coding agent in your repo
+
+[Get the full app review in Markdown](/agent-repo-review.md) or paste this shorter version into a session.
+
+> Review this app without changing it. Imagine a customer starts in their own AI agent. Pick two jobs the app actually supports or two variations of one job. Write each request in the customer’s words, including a constraint that could change the answer.
+>
+> Trace what an outside agent can discover, compare, prepare, complete, verify and undo. Cite routes, code and tests. Distinguish what a customer can reach from what you can see with repo access. Where must the customer step in? What survives that handoff? What happens if terms change or the final response gets lost?
+>
+> Compare keeping the current flow, improving the website and exposing a dedicated action. Recommend the smallest useful change, what to defer and what to keep in the customer’s hands. Give me a safe test that checks the actual outcome and one thing the agent must never do.
+
+I’d run that last test from outside the repo. If I were comparing Fable 5.2 and Astral 6.3, I’d give each the same customer request, browser access and fresh test inventory. No source code, hints about which button to click or real charges. I’d record where I had to help and check what the restaurant actually saved.
+
+Next I’d raise the cancellation fee from $100 to $120 between approval and submission. I’d expect the service to pause, show me the new total and leave the table unbooked unless I agree again.
+
+Then I’d put four stools back in inventory, take the regular table away and try again.
+
+This time, the best result your app can give my agent is a clear enough answer to book somewhere else.

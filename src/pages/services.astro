@@ -7,7 +7,7 @@ const home = canonicalUrl('/', Astro.site!);
 const url = canonicalUrl('/services', Astro.site!);
 const serviceSchema = services.map(service => ({
   '@type': 'Service', '@id': `${url}#service-${service.number}`,
-  name: service.title, serviceType: service.tag, description: service.description,
+  name: service.label, serviceType: service.tag, description: service.description,
   url: `${url}#service-${service.number}`, provider: { '@id': `${home}#organization` },
 }));
 export const prerender = true;
@@ -21,7 +21,9 @@ export const prerender = true;
     </section>
         <section id="services" class="section-pad site-container">
             <div class="section-heading"><div><p class="section-kicker">DIAGNOSE / DELIVER / RUN</p><h2>One program.<br />Three stages.</h2></div><p>Each stage stands on its own and sets up the next. Start with a diagnostic, or bring a prototype or a stalled initiative and we pick it up from there.</p></div>
-            <div class="service-grid">{services.map(service => <article id={`service-${service.number}`} class="service-card"><div class="service-card-top"><span>{service.number}</span><span class="service-symbol" aria-hidden="true">{service.symbol}</span></div><p class="service-tag">{service.tag}</p><h3>{service.title}</h3><p>{service.description}</p><ul>{service.deliverables.map(item => <li><span aria-hidden="true">↗</span>{item}</li>)}</ul></article>)}</div>
+            <div class="service-grid">{services.map(service => <article id={`service-${service.number}`} class="service-card"><div class="service-card-top"><span>{service.number}</span><span class="service-symbol" aria-hidden="true">{service.symbol}</span></div><p class="service-tag">{service.tag}</p><h3>{service.title}</h3><p>{service.description}</p><ul>{service.deliverables.map(item => <li><span aria-hidden="true">↗</span>{item}</li>)}</ul>
+              <a class="text-action inline-flex min-h-11 items-center" href={`/contact?service=${service.id}`}>{service.action} ↗</a>
+            </article>)}</div>
         </section>
 
         <section id="engagement" class="section-pad site-container engagement-section">
@@ -34,6 +36,7 @@ export const prerender = true;
             <div class="workflow-examples">{workflows.map(item => <article class="example-row"><div class="example-title"><span class="section-kicker">{item.number} / {item.category}</span><h3>{item.title}</h3></div><div><span class="example-label">THE FRICTION</span><p>{item.before}</p></div><div class="example-after"><span class="example-label">THE OPPORTUNITY <span aria-hidden="true">↗</span></span><p>{item.after}</p><span class="measure">Measure: {item.measure}</span></div></article>)}</div>
             </div>
         </section>
+    <div class="site-container pb-lg"><a href="/services.json" class="text-action inline-flex min-h-11 items-center">Service catalog for agents (JSON) ↗</a></div>
     <ProjectCTA />
   </main>
 </Layout>

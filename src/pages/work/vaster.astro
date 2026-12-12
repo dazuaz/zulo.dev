@@ -35,7 +35,7 @@ const capabilities = [
     </section>
     <section class="site-container section-pad interface-section"><div class="section-heading"><div><p class="section-kicker">THE BORROWER EXPERIENCE</p><h2>The care extends<br />to the front door.</h2></div><p>A guided application keeps the loan details, people, properties, and documents connected while the borrower works.</p></div><details class="interface-details"><summary>Explore the actual application screens <span aria-hidden="true">＋</span></summary><div class="interface-gallery">{[{file:'terms',label:'Transaction terms'},{file:'property',label:'Subject property'},{file:'borrower',label:'Borrower entity'}].map(screen => <figure><a href={`/work/vaster/${screen.file}.webp`} target="_blank" rel="noopener noreferrer"><img src={`/work/vaster/${screen.file}.webp`} alt={`Actual Vaster ${screen.label.toLowerCase()} screen, using demonstration data.`} width="1440" height="1000" loading="lazy" /><span class="sr-only">Open full-size image in a new tab</span></a><figcaption>{screen.label}</figcaption></figure>)}</div><p>Actual application captures with demonstration data.</p></details></section>
     <div class="site-container case-related"><a class="related-project" href="/work/expenses"><div><span class="section-kicker">SAME PROGRAM / FINANCE OPERATIONS</span><h3>Vaster Expenses <span aria-hidden="true">↗</span></h3><p>AI-assisted receipt capture, connected evidence, and a clear handoff to approval and finance.</p></div><span class="related-project-path" aria-hidden="true">CAPTURE → APPROVE → FINANCE</span></a></div>
-    <ProjectCTA />
+    <ProjectCTA example="vaster" />
   </main>
 </Layout>
 <style>

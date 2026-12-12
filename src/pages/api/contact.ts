@@ -1,11 +1,9 @@
 import type { APIRoute } from 'astro';
 import { checkBotId } from 'botid/server';
 
-export const prerender = false;
+import { limits, topics } from '../../lib/inquiry';
 
-const MAX_NAME = 120;
-const MAX_EMAIL = 254;
-const MAX_MESSAGE = 5000;
+export const prerender = false;
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
@@ -40,14 +38,23 @@ export const POST: APIRoute = async ({ request }) => {
   const email = typeof payload.email === 'string' ? payload.email.trim() : '';
   const message = typeof payload.message === 'string' ? payload.message.trim() : '';
 
-  if (!name || name.length > MAX_NAME) {
+  if (!name || name.length > limits.name) {
     return jsonError('Name is required', 'name');
   }
-  if (!email || email.length > MAX_EMAIL || !isEmail(email)) {
+  if (!email || email.length > limits.email || !isEmail(email)) {
     return jsonError('A valid email is required', 'email');
   }
-  if (!message || message.length > MAX_MESSAGE) {
+  if (!message || message.length > limits.message) {
     return jsonError('Message is required', 'message');
+  }
+
+  const reference = payload.reference;
+  if (typeof reference !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(reference)) {
+    return jsonError('Review the inquiry again before sending.');
+  }
+  const topic = topics.find(item => item.id === payload.topic);
+  if (payload.topic !== undefined && payload.topic !== '' && !topic) {
+    return jsonError('Choose a listed topic.');
   }
 
   const apiKey = import.meta.env.RESEND_API_KEY?.trim();
@@ -64,6 +71,7 @@ export const POST: APIRoute = async ({ request }) => {
     emailRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
+        'Idempotency-Key': 'inquiry/' + reference,
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
@@ -73,19 +81,19 @@ export const POST: APIRoute = async ({ request }) => {
         to: [to],
         reply_to: email,
         subject: `Let's talk: ${name.replace(/[\r\n]+/g, ' ')}`,
-        text: `New inquiry from zulo.dev\n\nName: ${name}\nEmail: ${email}\n\n${message}`,
+        text: `New inquiry from zulo.dev\nReference: ${reference}\nTopic: ${topic?.label ?? 'General'}\n\nName: ${name}\nEmail: ${email}\n\n${message}`,
       }),
     });
   } catch {
     console.error('Resend request failed or timed out');
-    return Response.json({ error: 'Could not send message. Please try again.' }, { status: 502 });
+    return Response.json({ error: 'We could not confirm acceptance. Retry the same inquiry here or email Daniel with your reference.' }, { status: 502 });
   }
 
   if (!emailRes.ok) {
     // Keep inquiry contents and provider details out of logs and client responses.
     console.error('Resend API error:', emailRes.status);
-    return Response.json({ error: 'Could not send message. Please try again.' }, { status: 502 });
+    return Response.json({ error: 'We could not confirm acceptance. Retry the same inquiry here or email Daniel with your reference.' }, { status: 502 });
   }
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, status: 'accepted', reference });
 };

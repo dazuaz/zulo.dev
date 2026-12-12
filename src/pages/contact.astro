@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/ui/Button.astro';
 import FormField from '../components/ui/FormField.astro';
-import { accentLink, displayTitle, fieldError, proseBody, sectionTitle } from '../lib/classes';
+import { limits, topics } from '../lib/inquiry';
+import { fieldInput, fieldLabel, accentLink, displayTitle, fieldError, proseBody, sectionTitle } from '../lib/classes';
 import { cn } from '../lib/utils';
 
 export const prerender = true;
@@ -19,29 +20,62 @@ export const prerender = true;
       <div class="contact-intro"><p class="section-kicker">START A CONVERSATION</p><h1 class={displayTitle}>Tell us about<br />the operation.</h1><p>Tell us where the work slows down, what’s getting in the way, and what a better outcome would mean for the business.</p><div class="contact-next"><h2>What happens next</h2><ol><li>Daniel Zuloaga, the founder, reviews your note and replies by email.</li><li>We talk through the operation, what’s at stake, and whether there’s a fit.</li><li>If there is, we scope a first step: usually a diagnostic or a first workstream.</li></ol><div class="flex flex-wrap gap-lg"><a class="text-action light-link" href="mailto:daniel@zulo.dev">Email daniel@zulo.dev</a><a class="text-action light-link" href="https://www.linkedin.com/in/daniel-zuloaga/" target="_blank" rel="noopener noreferrer">Connect with Daniel on LinkedIn <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a></div></div></div>
       <div class="contact-panel">
         <div id="contact-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
-        <form id="contact-form" class="flex flex-col gap-lg" novalidate>
-          <FormField id="name" label="Your name" required maxlength="120" autocomplete="name" />
-          <FormField id="email" label="Email" type="email" required maxlength="254" autocomplete="email" />
-          <FormField id="message" label="What would you like to improve?" placeholder="A process that takes too long, teams working across disconnected systems, or an AI initiative you want to take further…" required textarea rows="7" maxlength="5000" />
+        <form id="contact-form" method="post" action="/api/contact" class="flex flex-col gap-lg" novalidate>
+          <div id="editor" class="flex flex-col gap-lg">
+            <div class="flex flex-col gap-xs">
+              <label class={fieldLabel} for="topic">What brings you here?</label>
+              <select class={fieldInput} id="topic" name="topic">
+                <option value="">General inquiry</option>
+                {topics.map(({ id, label }) => <option value={id}>{label}</option>)}
+              </select>
+            </div>
+            <FormField id="name" label="Your name" required maxlength={limits.name} autocomplete="name" />
+            <FormField id="email" label="Email" type="email" required maxlength={limits.email} autocomplete="email" />
+            <FormField id="message" label="What would you like to improve?" placeholder="Describe the process, the systems involved and what you’d like to change. Leave out confidential records." required textarea rows="6" maxlength={limits.message} />
+            <details>
+              <summary class="text-action cursor-pointer min-h-11">Draft options</summary>
+              <p class={proseBody}>Open a JSON draft prepared by your agent or save your own. Draft files contain your details. Keep them private. Opening a file replaces the fields above.</p>
+              <label for="draft-file" class={fieldLabel}>Open a draft (JSON)</label>
+              <input class="block w-full min-h-11 py-2 file:underline" type="file" id="draft-file" accept=".json,application/json" />
+              <div class="flex flex-wrap items-center gap-md">
+                <Button variant="secondary" type="button" id="save-draft">Save draft</Button>
+                <a class="text-action inline-flex min-h-11 items-center" href="/services.json">Instructions for agents ↗</a>
+              </div>
+            </details>
+            <div><Button type="submit" id="review-inquiry">Review inquiry →</Button></div>
+          </div>
+          <div id="review" hidden>
+            <h2 class={sectionTitle} tabindex="-1" id="review-heading">Review your inquiry</h2>
+            <p class={proseBody}>Daniel Zuloaga will receive the details below. Sending an inquiry requests an email reply. It doesn’t book a meeting or commit you to a project.</p>
+            <dl class="my-lg flex flex-col gap-sm [overflow-wrap:anywhere]">
+              {['Topic', 'Name', 'Email', 'Message'].map(label => (
+                <div><dt class={fieldLabel}>{label}</dt><dd class="whitespace-pre-wrap" id={'preview-' + label.toLowerCase()}></dd></div>
+              ))}
+            </dl>
+            <div class="flex flex-wrap gap-md">
+              <Button type="button" id="contact-submit">Send inquiry ↗</Button>
+              <Button type="button" variant="secondary" id="edit-inquiry">Edit inquiry</Button>
+            </div>
+          </div>
           <p id="contact-error" class={cn(fieldError, 'hidden')} role="alert"></p>
-          <div><Button type="submit" id="contact-submit"><span id="contact-submit-label">Start the conversation ↗</span></Button></div>
         </form>
-        <p class="contact-form-note">Your message goes directly to the founder.</p>
         <noscript>
-          <style>#contact-form, .contact-form-note { display: none !important; }</style>
+          <style>#contact-form { display: none !important; }</style>
           <p class="mt-lg">Email <a href="mailto:daniel@zulo.dev">daniel@zulo.dev</a>. You can also connect on <a href="https://www.linkedin.com/in/daniel-zuloaga/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
         </noscript>
-        <div id="contact-success" class="hidden flex flex-col gap-md" role="region" aria-labelledby="contact-success-heading"><h2 id="contact-success-heading" class={sectionTitle} tabindex="-1">Thanks. Let’s see what’s possible.</h2><p class={proseBody}>Your message has been received. Daniel will reply to the email you provided. In the meantime, explore the <a class={accentLink} href="/blog">latest insights</a>.</p></div>
+        <div id="contact-success" class="hidden flex flex-col gap-md" role="region" aria-labelledby="contact-success-heading"><h2 id="contact-success-heading" class={sectionTitle} tabindex="-1">Inquiry accepted.</h2><p class={proseBody}>Your inquiry was accepted for sending. Keep this reference for follow-up.</p><p class="break-all" id="receipt"></p>
+          <div><Button variant="secondary" type="button" id="save-receipt">Save receipt</Button></div><p class={proseBody}>Look for Daniel’s reply by email. In the meantime, explore the <a class={accentLink} href="/blog">latest insights</a>.</p></div>
       </div>
     </section>
   </main>
 
   <script>
+    import { draftMaxBytes, parseDraft, topics } from '../lib/inquiry';
+
     type FieldName = 'name' | 'email' | 'message';
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
-    const submitLabel = document.getElementById('contact-submit-label');
     const errorEl = document.getElementById('contact-error');
     const successEl = document.getElementById('contact-success');
     const statusEl = document.getElementById('contact-status');
@@ -85,14 +119,6 @@ export const prerender = true;
       announceStatus(message);
     }
 
-    function mapErrorToField(message: string): FieldName | null {
-      const lower = message.toLowerCase();
-      if (lower.includes('name is required')) return 'name';
-      if (lower.includes('valid email') || lower.includes('email is required')) return 'email';
-      if (lower.includes('message is required')) return 'message';
-      return null;
-    }
-
     function validateClient(payload: { name: string; email: string; message: string }) {
       if (!payload.name.trim()) {
         setFieldError('name', 'Name is required.');
@@ -113,71 +139,136 @@ export const prerender = true;
       return true;
     }
 
-    if (form && submitBtn && submitLabel && errorEl && successEl) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        clearFieldErrors();
+    const editor = document.getElementById('editor')!;
+    const review = document.getElementById('review')!;
+    const topic = document.querySelector<HTMLSelectElement>('#topic')!;
+    const edit = document.querySelector<HTMLButtonElement>('#edit-inquiry')!;
+    const fileInput = document.querySelector<HTMLInputElement>('#draft-file')!;
+    const query = new URLSearchParams(location.search);
+    const selected = query.get('interest') || query.get('service');
+    if (topics.some(item => item.id === selected)) topic.value = selected!;
 
-        const data = new FormData(form);
-        const payload = {
-          name: String(data.get('name') ?? ''),
-          email: String(data.get('email') ?? ''),
-          message: String(data.get('message') ?? ''),
-        };
-
-        if (!validateClient(payload)) return;
-
-        submitBtn.disabled = true;
-        submitLabel.textContent = 'Sending…';
-        announceStatus('Sending your message.');
-
-        try {
-          const res = await fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-
-          if (res.ok) {
-            form.classList.add('hidden');
-            successEl.classList.remove('hidden');
-            announceStatus('Thanks, your message is on its way.');
-            successHeading?.focus();
-            return;
-          }
-
-          let message = 'Something went wrong. Please try again, email daniel@zulo.dev, or connect using the LinkedIn link.';
-          let field: FieldName | null = null;
-          try {
-            const body = await res.json();
-            if (body && typeof body.error === 'string') message = body.error;
-            if (body && typeof body.field === 'string' && fields.includes(body.field)) {
-              field = body.field as FieldName;
-            }
-          } catch {
-            /* ignore */
-          }
-
-          const mappedField = field ?? mapErrorToField(message);
-          if (mappedField) {
-            setFieldError(mappedField, message);
-          } else {
-            errorEl.textContent = message;
-            errorEl.classList.remove('hidden');
-            announceStatus(message);
-          }
-        } catch (err) {
-          console.error('Contact form submit failed:', err);
-          const networkMessage =
-            'Network error. Check your connection and try again.';
-          errorEl.textContent = networkMessage;
-          errorEl.classList.remove('hidden');
-          announceStatus(networkMessage);
-        } finally {
-          submitBtn.disabled = false;
-          submitLabel.textContent = 'Start the conversation ↗';
-        }
-      });
+    function draft() {
+      const data = new FormData(form!);
+      return {
+        topic: topic.value,
+        name: String(data.get('name')).trim(),
+        email: String(data.get('email')).trim(),
+        message: String(data.get('message')).trim(),
+      };
     }
+
+    function showError(message: string) {
+      errorEl!.textContent = message;
+      errorEl!.classList.remove('hidden');
+    }
+
+    function downloadJson(filename: string, data: object) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    document.getElementById('save-draft')!.addEventListener('click', () => downloadJson('zulo-inquiry.json', draft()));
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      clearFieldErrors();
+      try {
+        if (file.size > draftMaxBytes) throw new Error();
+        const input = parseDraft(await file.text());
+        topic.value = input.topic;
+        for (const field of fields) {
+          (document.getElementById(field) as HTMLInputElement).value = input[field];
+        }
+        topic.focus();
+        announceStatus('Draft opened. Review the details before sending.');
+      } catch {
+        showError('Could not open this draft. Check the JSON fields and the 64 KB file limit.');
+      } finally {
+        fileInput.value = '';
+      }
+    });
+
+    // Keep the reviewed snapshot stable even if autofill updates the hidden editor.
+    let inquiry: (ReturnType<typeof draft> & { reference: string }) | undefined;
+    let snapshot = '';
+    let firstAttempt = 0;
+    form!.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!review.hidden) return;
+      clearFieldErrors();
+      const data = draft();
+      if (!validateClient(data)) return;
+      if (snapshot !== JSON.stringify(data)) {
+        snapshot = JSON.stringify(data);
+        inquiry = { ...data, reference: crypto.randomUUID() };
+        firstAttempt = 0;
+      }
+      for (const key of fields) document.getElementById('preview-' + key)!.textContent = data[key];
+      document.getElementById('preview-topic')!.textContent = topic.selectedOptions[0].text;
+      editor.hidden = true;
+      review.hidden = false;
+      document.getElementById('review-heading')!.focus();
+      submitBtn!.textContent = firstAttempt ? 'Retry inquiry' : 'Send inquiry ↗';
+    });
+
+    edit.addEventListener('click', () => {
+      clearFieldErrors();
+      review.hidden = true;
+      editor.hidden = false;
+      topic.focus();
+      if (firstAttempt) showError('Your earlier inquiry may have gone through. Changing the details creates a new inquiry.');
+    });
+
+    submitBtn!.addEventListener('click', async () => {
+      if (!inquiry || review.hidden || submitBtn!.disabled) return;
+      clearFieldErrors();
+      const { reference } = inquiry;
+      // Keep retries well inside the provider's idempotency window.
+      if (firstAttempt && Date.now() - firstAttempt > 60 * 60 * 1000) {
+        showError('This retry window has closed. Email Daniel to check reference ' + reference);
+        return;
+      }
+      submitBtn!.disabled = edit.disabled = true;
+      submitBtn!.textContent = 'Sending…';
+      announceStatus('Sending your inquiry.');
+      firstAttempt ||= Date.now();
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(inquiry),
+          signal: AbortSignal.timeout(20000),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          if (response.status === 403 || response.status === 503) {
+            showError('We couldn’t verify this submission. Please send the inquiry yourself or email Daniel directly.');
+          } else {
+            showError((result.error || 'Unable to confirm your inquiry.') + ' Reference ' + reference);
+          }
+          return;
+        }
+        if (result.status !== 'accepted' || result.reference !== reference) throw new Error();
+        form!.hidden = true;
+        document.getElementById('receipt')!.textContent = reference;
+        document.getElementById('save-receipt')!.onclick = () => downloadJson('zulo-receipt.json', {
+          reference, status: 'accepted', nextStep: 'Await an email reply from Daniel Zuloaga.',
+        });
+        successEl!.classList.remove('hidden');
+        successHeading?.focus();
+        announceStatus('Inquiry accepted for sending.');
+      } catch {
+        showError('We couldn’t confirm acceptance. Retry here without changing the details or email Daniel with reference ' + reference);
+      } finally {
+        submitBtn!.disabled = edit.disabled = false;
+        submitBtn!.textContent = 'Retry inquiry';
+      }
+    });
   </script>
 </Layout>

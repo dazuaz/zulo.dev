@@ -5,7 +5,7 @@ import test from 'node:test';
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
 
 const source = stripTypeScriptTypes(await readFile(new URL('../src/pages/api/contact.ts', import.meta.url), 'utf8'));
-const valid = { name: 'Alex', email: 'alex@example.com', message: 'Hello\nCan we talk?' };
+const valid = { reference: 'e46153e6-cb07-451a-ae9d-366d300cb433', name: 'Alex', email: 'alex@example.com', message: 'Hello\nCan we talk?' };
 
 async function setup(options: {
   env?: Record<string, string>;
@@ -36,7 +36,14 @@ async function setup(options: {
       meta.env = options.env ?? { RESEND_API_KEY: 'test-key', CONTACT_TO_EMAIL: 'owner@example.com' };
     },
   });
+  const localModule = async (file: string) => new SourceTextModule(
+    stripTypeScriptTypes(await readFile(new URL('../src/lib/' + file + '.ts', import.meta.url), 'utf8')), { context }
+  );
+  const inquiry = await localModule('inquiry');
+  const business = await localModule('business');
   await route.link(specifier => {
+    if (specifier === '../../lib/inquiry') return inquiry;
+    if (specifier === './business') return business;
     assert.equal(specifier, 'botid/server');
     return bot;
   });
@@ -54,7 +61,7 @@ test('sends the full inquiry only to the configured inbox with visitor Reply-To'
   const { post, calls } = await setup();
   const response = await post({ ...valid, name: ' Alex\r\nSmith ', message: 'x'.repeat(5000) });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ok: true });
+  assert.deepEqual(await response.json(), { ok: true, status: 'accepted', reference: valid.reference });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://api.resend.com/emails');
   const payload = JSON.parse(calls[0].init.body as string);
@@ -105,6 +112,30 @@ test('provider rejections and network failures never report success or expose pr
     const { post } = await setup(options);
     const response = await post();
     assert.equal(response.status, 502);
-    assert.deepEqual(await response.json(), { error: 'Could not send message. Please try again.' });
+    assert.deepEqual(await response.json(), { error: 'We could not confirm acceptance. Retry the same inquiry here or email Daniel with your reference.' });
   }
+});
+
+test('retries forward the same provider key, payload and customer reference', async () => {
+  const { post, calls } = await setup();
+  const body = { ...valid, topic: 'expenses' };
+  await post(body);
+  await post(body);
+  await post({ ...body, reference: crypto.randomUUID() });
+  const keys = calls.map(call => new Headers(call.init.headers).get('Idempotency-Key'));
+  assert.equal(keys[0], 'inquiry/' + valid.reference);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[0], keys[2]);
+  assert.equal(calls[0].init.body, calls[1].init.body);
+  const text = JSON.parse(calls[0].init.body as string).text;
+  assert.ok(text.includes(valid.reference));
+  assert.ok(text.includes('Finance operations'));
+});
+
+test('rejects invalid or missing references and unknown topics before sending', async () => {
+  const { post, calls } = await setup();
+  for (const override of [{ reference: undefined }, { reference: 'bad' }, { topic: 'unknown' }]) {
+    assert.equal((await post({ ...valid, ...override })).status, 400);
+  }
+  assert.equal(calls.length, 0);
 });

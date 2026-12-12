@@ -1,1 +1,17 @@
-        <section class="closing-section dark-surface"><div class="site-container closing-inner"><p class="eyebrow"><span class="signal-dot"></span> THE NEXT STEP</p><h2>You know where the work slows down.<br />What would it take to <span>change that?</span></h2><div class="closing-bottom"><p>Tell us about the operation and what’s at stake. <br />We’ll come back with a view on where to start.</p><a class="action action-lime" href="/contact">Talk to us about your operation <span aria-hidden="true">↗</span></a></div></div></section>
+---
+import { examples } from '../lib/inquiry';
+interface Props { example?: keyof typeof examples }
+const selection = Astro.props.example && examples[Astro.props.example];
+---
+<section class="closing-section dark-surface">
+  <div class="site-container closing-inner">
+    <p class="eyebrow"><span class="signal-dot"></span> THE NEXT STEP</p>
+    <h2>You know where the work slows down.<br />What would it take to <span>change that?</span></h2>
+    <div class="closing-bottom">
+      <p>Tell us about the operation and what’s at stake. <br />We’ll come back with a view on where to start.</p>
+      <a class="action action-lime" href={selection?.href ?? '/contact'}>
+        {selection?.action ?? 'Talk to us about your operation'} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
